@@ -1,0 +1,18 @@
+First Name,District,School,Middle Name,Last Name,Extension Name,DepEd Email,Phone Number
+Juan,Daet,Daet Central School,Dela Cruz,Cruz,,juan.cruz@deped.gov.ph,09123456789
+Maria,Labo,Labo National High School,Santos,Reyes,,maria.reyes@deped.gov.ph,09198765432
+Pedro,Vinzons,Vinzons Elementary School,Garcia,Smith,Jr,pedro.smith@deped.gov.ph,09234567890
+Ana,Mercedes,Mercedes High School,Lopez,Johnson,,ana.johnson@deped.gov.ph,09345678901
+<?php
+for ($i = 1; $i <= 3996; $i++) {
+    $firstName = "FirstName$i";
+    $district = "District" . (($i % 10) + 1);
+    $school = "School" . (($i % 50) + 1);
+    $middleName = "MiddleName$i";
+    $lastName = "LastName$i";
+    $extensionName = "";
+    $email = "user$i@deped.gov.ph";
+    $phone = "09" . str_pad($i, 9, "0", STR_PAD_LEFT);
+    echo "$firstName,$district,$school,$middleName,$lastName,$extensionName,$email,$phone\n";
+}
+?>

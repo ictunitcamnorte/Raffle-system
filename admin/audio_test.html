@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        button { margin: 10px; padding: 10px 20px; font-size: 16px; }
+        .success { background-color: #4CAF50; color: white; }
+        .error { background-color: #f44336; color: white; }
+        .info { background-color: #2196F3; color: white; }
+    </style>
+</head>
+<body>
+    <h1>Audio Test Page</h1>
+    <p>This page tests different audio methods to help debug your raffle audio issue.</p>
+
+    <div>
+        <h3>Test 1: HTML5 Audio with Data URL</h3>
+        <button onclick="testHTML5Audio()">Test HTML5 Audio</button>
+        <div id="html5-result"></div>
+    </div>
+
+    <div>
+        <h3>Test 2: Web Audio API</h3>
+        <button onclick="testWebAudio()">Test Web Audio API</button>
+        <div id="webaudio-result"></div>
+    </div>
+
+    <div>
+        <h3>Test 3: Your Drum Roll File</h3>
+        <button onclick="testDrumRoll()">drum-roll.mp3</button>
+        <div id="drumroll-result"></div>
+    </div>
+
+    <div>
+        <h3>Browser Audio Settings</h3>
+        <button onclick="checkAudioPermissions()">Check Audio Permissions</button>
+        <div id="permissions-result"></div>
+    </div>
+
+    <script>
+        let audioContext = null;
+
+        function showResult(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = message;
+            element.className = type;
+        }
+
+        function testHTML5Audio() {
+            const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IAAAAAEAAQARAAAAEAAAAAEACABkYXRhZ4YAQAB//8D');
+            audio.play().then(() => {
+                showResult('html5-result', '✅ HTML5 Audio works!', 'success');
+            }).catch(e => {
+                showResult('html5-result', '❌ HTML5 Audio failed: ' + e.message, 'error');
+            });
+        }
+
+        function testWebAudio() {
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.type = 'sine';
+                oscillator.frequency.value = 440;
+                gainNode.gain.value = 0.1;
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + 0.5);
+
+                showResult('webaudio-result', '✅ Web Audio API works!', 'success');
+            } catch (e) {
+                showResult('webaudio-result', '❌ Web Audio API failed: ' + e.message, 'error');
+            }
+        }
+
+        function testDrumRoll() {
+            const audio = new Audio('drum-roll.mp3');
+            audio.volume = 0.5;
+            audio.play().then(() => {
+                showResult('drumroll-result', '✅ Drum roll file works!', 'success');
+            }).catch(e => {
+                showResult('drumroll-result', '❌ Drum roll file failed: ' + e.message, 'error');
+            });
+        }
+
+        function checkAudioPermissions() {
+            if (navigator.permissions) {
+                navigator.permissions.query({name: 'microphone'}).then(result => {
+                    showResult('permissions-result', 'Microphone permission: ' + result.state, 'info');
+                });
+            } else {
+                showResult('permissions-result', 'Permissions API not supported', 'error');
+            }
+
+            // Check if audio context is suspended
+            if (audioContext && audioContext.state === 'suspended') {
+                showResult('permissions-result', 'Audio context is suspended - click anywhere to resume', 'error');
+            }
+        }
+
+        // Resume audio context on user interaction
+        document.addEventListener('click', () => {
+            if (audioContext && audioContext.state === 'suspended') {
+                audioContext.resume().then(() => {
+                    console.log('Audio context resumed');
+                });
+            }
+        });
+    </script>
+</body>
+</html>
